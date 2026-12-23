@@ -273,6 +273,20 @@
     contact.addEventListener("mouseleave", () => { lock.style.setProperty("--lx", "0deg"); lock.style.setProperty("--ly", "0deg"); });
   }
 
+  // ---------- Email me menu ----------
+  const mailBtn = $("#mail-btn"), mailPop = $("#mail-pop");
+  if (mailBtn && mailPop) {
+    const setMail = open => { mailPop.hidden = !open; mailBtn.setAttribute("aria-expanded", open); };
+    mailBtn.addEventListener("click", e => { e.stopPropagation(); setMail(mailPop.hidden); });
+    document.addEventListener("click", e => { if (!e.target.closest(".mail-wrap")) setMail(false); });
+    addEventListener("keydown", e => { if (e.key === "Escape") setMail(false); });
+    $("#mail-copy").addEventListener("click", async e => {
+      const t = e.currentTarget.querySelector("span");
+      try { await navigator.clipboard.writeText("padilla.calvo0@gmail.com"); t.textContent = "Copied!"; } catch (err) { t.textContent = "padilla.calvo0@gmail.com"; }
+      setTimeout(() => { t.textContent = "Copy email address"; }, 2000);
+    });
+  }
+
   // ---------- reveal on scroll ----------
   const rio = new IntersectionObserver(es => es.forEach(e => {
     if (!e.isIntersecting) return; const el = e.target; rio.unobserve(el); el.classList.add("in");
