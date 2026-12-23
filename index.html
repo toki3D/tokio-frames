@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en" data-mode="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tokio Frames | AI video editing</title>
+<meta name="description" content="Tokio Frames: short films made with AI, frame by frame. Explainers, product ads, logo reveals, documentaries and cartoons.">
+<meta name="theme-color" content="#241A15">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<script>(function(){var r=document.documentElement,q=new URLSearchParams(location.search).get("mode"),s=null;try{s=localStorage.getItem("tf-mode")}catch(e){}var m=(q==="light"||q==="dark")?q:(s==="light"||s==="dark")?s:(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");r.dataset.mode=m;if(!matchMedia("(prefers-reduced-motion: reduce)").matches){r.classList.add("motion");try{if(!sessionStorage.getItem("tf-intro")||new URLSearchParams(location.search).has("intro"))r.classList.add("cover")}catch(e){}}})()</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:opsz,wght@9..40,400;9..40,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <linearGradient id="tfGold" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="64" y2="64">
+    <stop offset="0" style="stop-color:var(--g1)"/><stop offset=".45" style="stop-color:var(--g2)"/><stop offset=".72" style="stop-color:var(--g3)"/><stop offset="1" style="stop-color:var(--g4)"/>
+  </linearGradient>
+</defs></svg>
+<div class="progress" aria-hidden="true"></div>
+
+<header class="top"><div class="wrap">
+  <a class="brand" href="#top" aria-label="Tokio Frames, back to top"><span class="mark" data-mark></span><span class="rule"></span><span class="wm"><span class="wm-a foil">TOKIO</span><span class="wm-b">FRAMES</span></span></a>
+  <nav aria-label="Main"><a href="#work">Work</a><a href="#process">Process</a><a href="#contact">Contact</a></nav>
+  <div class="tools-r">
+    <button class="mode" type="button" aria-label="Switch to light mode">
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    </button>
+    <a class="btn primary sm hire" href="#contact">Work with me</a>
+  </div>
+</div></header>
+
+<main id="top">
+  <div class="wrap hero">
+    <p class="kicker rv">AI video editing by Tokio</p>
+    <h1 class="rv-h">Short films, frame by frame</h1>
+    <p class="lede rv" style="--d:.7s">Explainers, product ads, logo reveals, documentaries and cartoons, made with AI. Every scene, title, song and sound is made from scratch.</p>
+    <div class="btns">
+      <a class="btn primary rv" style="--d:.85s" href="#work">Watch the work <svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="btn quiet rv" style="--d:.95s" href="#contact">Work with me</a>
+    </div>
+    <div class="trip-wrap rv-t">
+      <div class="trip">
+        <figure><video data-auto="documentary_rome" muted loop playsinline preload="metadata"></video><figcaption>Documentary</figcaption></figure>
+        <figure><video data-auto="product_smartwatch" muted loop playsinline preload="metadata"></video><span class="hud" aria-hidden="true"><i></i><i></i><i></i><i></i><span class="rec"><b></b>REC</span><span class="tc">00:00:00:00</span></span><figcaption>Product ad</figcaption></figure>
+        <figure><video data-auto="archviz_house" muted loop playsinline preload="metadata"></video><figcaption>Architecture</figcaption></figure>
+      </div>
+    </div>
+    <div class="cue" aria-hidden="true"><span>Scroll</span><i></i></div>
+  </div>
+
+  <div class="ticker" aria-label="Quick facts"><div class="track"><div class="set">
+    <span><b data-count data-countup>10</b> films</span><i></i><span><b>12 s</b> each</span><i></i><span><b>9:16</b> vertical</span><i></i><span><b>Original</b> music &amp; sound</span><i></i>
+    <span>Made with <b>Blender</b></span><i></i><span><b>Claude Code</b></span><i></i><span><b>HyperFrames</b></span><i></i><span><b>FFmpeg</b></span><i></i>
+  </div></div></div>
+
+  <section id="work"><div class="wrap">
+    <div class="sh">
+      <div><span class="k rv">Now showing</span><h2 class="wipe">The work</h2><p class="rv" style="--d:.2s" data-tip="Tap a film to watch it with sound.">Hover a film to preview it, click to watch with sound.</p></div>
+      <div class="filters rv" style="--d:.3s" id="filters" role="group" aria-label="Filter films"></div>
+    </div>
+    <div id="grid"></div>
+  </div></section>
+
+  <div class="strip" aria-hidden="true"></div>
+  <section id="process" class="credits"><div class="wrap">
+    <div class="sh"><div><span class="k rv">How it's made</span><h2 class="wipe">Frame by frame</h2></div></div>
+    <div class="roll rv">
+      <div style="--d:0s"><small>Story</small><h3>Idea &amp; facts</h3><p>Pick the story and style, then check every number shown on screen.</p></div>
+      <div style="--d:.15s"><small>Scenes</small><h3>3D in Blender</h3><p>Sets, products and characters built and animated with AI.</p></div>
+      <div style="--d:.3s"><small>Graphics</small><h3>Motion graphics</h3><p>Titles, labels and counters animated and tracked to the scene.</p></div>
+      <div style="--d:.45s"><small>Finish</small><h3>Grade &amp; sound</h3><p>Colour grade, plus original music and sound timed to every action.</p></div>
+    </div>
+    <p class="made rv">Made with <b>Blender</b> · <b>Claude Code</b> · <b>HyperFrames</b> · <b>FFmpeg</b></p>
+  </div></section>
+  <div class="strip" aria-hidden="true"></div>
+
+  <section id="contact" class="contact"><div class="wrap">
+    <div class="lockup rv"><span class="mark" data-mark data-draw-view></span><span class="wm"><span class="wm-a foil">TOKIO</span><span class="wm-b">FRAMES</span></span><span class="tag">AI films · frame by frame</span></div>
+    <h2 class="rv">Your film <span class="foil">next?</span></h2>
+    <p class="rv" style="--d:.1s">Send me your idea on TikTok. I also make posters, edits and Minecraft art.</p>
+    <div class="btns">
+      <a class="btn primary rv" style="--d:.2s" href="https://www.tiktok.com/@mateotoki" target="_blank" rel="noopener">Message me on TikTok <svg class="arr" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <a class="btn quiet rv" style="--d:.3s" href="https://toki3d.github.io/" target="_blank" rel="noopener">Main portfolio</a>
+    </div>
+  </div></section>
+</main>
+
+<footer><div class="endmark" aria-hidden="true">TOKIO FRAMES</div><div class="wrap">
+  <a class="brand" href="#top" aria-label="Tokio Frames, back to top"><span class="mark" data-mark data-draw-view></span><span class="wm"><span class="wm-a foil">TOKIO</span><span class="wm-b">FRAMES</span></span></a>
+  <span>© 2026 Tokio Frames. All brands shown in the films are made up.</span>
+</div></footer>
+
+<button class="totop" type="button" aria-label="Back to top"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" pathLength="1"/></svg><svg class="up" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+
+<script src="data.js"></script>
+<script src="assets/marks.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

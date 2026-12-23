@@ -1,0 +1,441 @@
+/* TOKIO FRAMES. Popcorn Gold, dark + light.
+   60 canvas / 30 surface (cards, ticker, credits band) / 10 gold (logo, buttons, numbers, lines) */
+:root, [data-mode="dark"] {
+  --canvas: #241A15; --surface: #30241E; --raised: #3A2C25;
+  --ink: #F6EEDF; --muted: #C4B4A2; --line: rgba(246,238,223,.10); --line-strong: rgba(246,238,223,.22);
+  --accent: #D8B25A; --accent-hover: #E6C576; --on-accent: #241A15; --accent-text: #E2BF6A;
+  --g1: #FBEBB8; --g2: #D8B25A; --g3: #9C7428; --g4: #EFD58C;
+  --scrim: rgba(18,12,9,.86); --hl: rgba(255,236,200,.06); --lift: 0 22px 40px -22px rgba(0,0,0,.55);
+  --grain: .07; --shine: rgba(255,250,232,.9);
+  color-scheme: dark;
+}
+[data-mode="light"] {
+  --canvas: #F8F2E7; --surface: #EFE4D1; --raised: #FFFCF6;
+  --ink: #2A1E17; --muted: #6F6153; --line: rgba(42,30,23,.11); --line-strong: rgba(42,30,23,.24);
+  --accent: #C99A3E; --accent-hover: #B88A30; --on-accent: #2A1E17; --accent-text: #8A6418;
+  --g1: #E2C06E; --g2: #B8892F; --g3: #7A5612; --g4: #C99A3E;
+  --scrim: rgba(42,30,23,.6); --hl: rgba(255,255,255,.7); --lift: 0 22px 44px -24px rgba(60,40,20,.07);
+  --grain: .04; --shine: rgba(255,255,255,.95);
+  color-scheme: light;
+}
+:root { --display: "Bebas Neue", Impact, sans-serif; --body: "DM Sans", system-ui, sans-serif; --ease: cubic-bezier(.2,.8,.2,1); --ease-io: cubic-bezier(.65,0,.35,1); }
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--canvas); color: var(--ink); font: 400 1rem/1.55 var(--body); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+img, video { display: block; max-width: 100%; }
+a { color: inherit; }
+h1, h2, h3, h4 { margin: 0; font-family: var(--display); font-weight: 400; letter-spacing: .02em; line-height: 1.05; }
+p { margin: 0; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.wrap { width: min(1240px, 100% - 32px); margin: 0 auto; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+/* 18. smooth colour change when switching dark / light */
+.theming, .theming * { transition: background-color .6s var(--ease), color .6s var(--ease), border-color .6s var(--ease), box-shadow .6s var(--ease) !important; }
+
+/* 13. film grain over the whole page */
+body::after { content: ""; position: fixed; inset: -50%; z-index: 95; pointer-events: none; opacity: var(--grain);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.motion body::after { animation: grain .9s steps(5) infinite; }
+@keyframes grain { 0% { transform: translate(0,0) } 20% { transform: translate(-3%,2%) } 40% { transform: translate(2%,-3%) } 60% { transform: translate(-2%,-1%) } 80% { transform: translate(3%,3%) } 100% { transform: translate(0,0) } }
+
+/* 14. scroll progress line */
+.progress { position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 70; background: var(--accent); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); }
+
+/* ---------- logo ---------- */
+.tf-mark { display: block; width: 100%; height: 100%; overflow: visible; }
+.tf-mark .f { fill: none; stroke: url(#tfGold); stroke-width: 2; }
+.tf-mark .r { fill: none; stroke: url(#tfGold); stroke-width: 1; opacity: .75; }
+.tf-mark .h rect, .tf-mark .t { fill: url(#tfGold); }
+.foil { color: var(--g2); background-image: linear-gradient(105deg, transparent 42%, var(--shine) 50%, transparent 58%), linear-gradient(180deg, var(--g1) 0%, var(--g2) 46%, var(--g3) 54%, var(--g4) 100%);
+  background-size: 300% 100%, 100% 100%; background-position: 150% 0, 0 0; background-repeat: no-repeat; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+/* 7. gold shine sweep across TOKIO */
+.foil.shine { animation: foil 1.5s var(--ease-io); }
+@keyframes foil { from { background-position: 150% 0, 0 0 } to { background-position: -50% 0, 0 0 } }
+/* 2-5. logo draws in: frame, film rails, sprocket holes, then the T */
+.motion [data-mark]:not(.draw) .tf-mark { opacity: 0; }
+.motion .draw .tf-mark .f, .motion .draw .tf-mark .r { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.3s var(--ease-io) forwards; }
+.motion .draw .tf-mark .r { animation-delay: .25s; animation-duration: 1s; }
+.motion .draw .tf-mark .h rect { transform-box: fill-box; transform-origin: center; transform: scale(0); animation: pop .45s cubic-bezier(.3,1.6,.5,1) forwards; animation-delay: calc(.55s + var(--i) * .05s); }
+.motion .draw .tf-mark .t { transform-box: fill-box; transform-origin: 50% 100%; opacity: 0; transform: translateY(5px) scaleY(.85); animation: tIn .8s .95s var(--ease) forwards; }
+@keyframes draw { to { stroke-dashoffset: 0 } }
+@keyframes pop { to { transform: scale(1) } }
+@keyframes tIn { to { opacity: 1; transform: none } }
+
+.brand { display: inline-flex; align-items: center; gap: 14px; text-decoration: none; color: var(--ink); flex: none; }
+.brand .mark { width: 38px; height: 38px; flex: none; }
+.brand .rule { width: 1px; height: 28px; background: var(--accent); opacity: .55; }
+.wm { display: inline-flex; gap: .42em; font: 400 1.75rem/1 var(--display); letter-spacing: .14em; padding-top: 3px; white-space: nowrap; }
+.wm-b { color: var(--muted); }
+/* 6. wordmark letters settle in from wide spacing */
+.motion .top .wm { opacity: 0; letter-spacing: .5em; }
+.motion .top .wm.in { opacity: 1; letter-spacing: .14em; transition: letter-spacing 1.4s var(--ease), opacity 1s ease; }
+
+/* ---------- header ---------- */
+/* 1. header slides down; 15. header tightens + gets a backing when scrolled */
+.top { position: sticky; top: 0; z-index: 60; border-bottom: 1px solid transparent; transition: background-color .4s, border-color .4s; }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 78px; transition: height .4s var(--ease); }
+.top.scrolled { background: var(--canvas); border-bottom-color: var(--line); }
+.top.scrolled .wrap { height: 64px; }
+.motion .top { animation: headIn .9s var(--ease) both; }
+@keyframes headIn { from { transform: translateY(-100%) } to { transform: none } }
+.top nav { display: flex; align-items: center; gap: 28px; font-size: .875rem; font-weight: 500; }
+.top nav a { position: relative; text-decoration: none; color: var(--muted); transition: color .25s; }
+/* 16. gold underline grows on hover; 17. follows the section you are reading */
+.top nav a::after { content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 1px; background: var(--accent); transform: scaleX(0); transform-origin: right; transition: transform .4s var(--ease); }
+.top nav a:hover, .top nav a.on { color: var(--ink); }
+.top nav a:hover::after, .top nav a.on::after { transform: scaleX(1); transform-origin: left; }
+.tools-r { display: flex; align-items: center; gap: 12px; }
+.mode { position: relative; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line-strong); background: transparent; cursor: pointer; display: grid; place-items: center; transition: border-color .25s; }
+.mode:hover { border-color: var(--accent); }
+.mode svg { position: absolute; width: 18px; height: 18px; fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform .6s var(--ease), opacity .4s; }
+[data-mode="dark"] .mode .sun, [data-mode="light"] .mode .moon { opacity: 0; transform: rotate(-90deg) scale(.5); }
+@media (max-width: 760px) { .top nav { display: none; } }
+@media (max-width: 520px) { .top .hire, .brand .rule { display: none; } .brand { gap: 10px; } .brand .mark { width: 32px; height: 32px; } .wm { font-size: 1.375rem; } }
+
+/* ---------- buttons ---------- */
+.btns { display: flex; gap: 12px; flex-wrap: wrap; }
+.btn { position: relative; overflow: hidden; display: inline-flex; align-items: center; justify-content: center; gap: .6em; min-height: 48px; padding: 0 24px; border-radius: 4px; font: 500 1rem/1 var(--body); text-decoration: none; border: 1px solid transparent; cursor: pointer; transition: background-color .25s, border-color .25s, color .25s, transform .25s var(--ease); }
+.btn.primary { background: var(--accent); color: var(--on-accent); }
+.btn.primary:hover { background: var(--accent-hover); }
+.btn.quiet { border-color: var(--line-strong); color: var(--ink); background: transparent; }
+.btn.quiet:hover { border-color: var(--accent); }
+.btn.sm { min-height: 40px; padding: 0 16px; font-size: .875rem; }
+/* 19. light sweep across gold buttons; 20. arrow nudges forward */
+.btn.primary::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.45) 50%, transparent 65%); transform: translateX(-120%); transition: transform .8s var(--ease); pointer-events: none; }
+.btn.primary:hover::after { transform: translateX(120%); }
+.btn .arr { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .35s var(--ease); }
+.btn:hover .arr { transform: translateX(4px); }
+
+/* ---------- reveal helpers ---------- */
+.motion .rv { opacity: 0; transform: translateY(22px); }
+.motion .rv.in { opacity: 1; transform: none; transition: opacity .9s var(--ease), transform .9s var(--ease), translate .4s var(--ease); transition-delay: var(--d, 0s), var(--d, 0s), 0s; }
+/* 24. section titles wipe in */
+.motion .wipe { clip-path: inset(0 100% 0 0); }
+.motion .wipe.in { clip-path: inset(0 0 0 0); transition: clip-path 1.1s var(--ease-io); transition-delay: var(--d, 0s); }
+
+/* ---------- hero ---------- */
+.hero { position: relative; text-align: center; padding: 56px 0 32px; }
+.kicker { display: flex; align-items: center; justify-content: center; gap: 14px; font-size: .75rem; font-weight: 500; letter-spacing: .26em; text-transform: uppercase; color: var(--accent-text); }
+/* 8. kicker hairlines grow out from the words */
+.kicker::before, .kicker::after { content: ""; width: 44px; height: 1px; background: var(--accent); }
+.kicker::before { transform-origin: right; } .kicker::after { transform-origin: left; }
+.motion .kicker.rv::before, .motion .kicker.rv::after { transform: scaleX(0); }
+.motion .kicker.rv.in::before, .motion .kicker.rv.in::after { transform: scaleX(1); transition: transform 1.1s .3s var(--ease-io); }
+.hero h1 { font-size: clamp(3.5rem, 11vw, 9.75rem); line-height: .95; margin: 18px 0 20px; text-wrap: balance; }
+/* 9. headline words rise out of a mask, one by one */
+.hero h1 .w { display: inline-block; overflow: hidden; vertical-align: top; padding: .04em .02em 0; }
+.hero h1 .w > span { display: inline-block; }
+.motion .hero h1 .w > span { transform: translateY(105%); }
+.motion .hero h1.in .w > span { transform: none; transition: transform 1s var(--ease); transition-delay: calc(.35s + var(--i) * .09s); }
+.hero .lede { color: var(--muted); max-width: 54ch; margin: 0 auto 30px; font-size: 1.0625rem; }
+.hero .btns { justify-content: center; }
+/* 12. three films rise in; 21. the frame tilts gently toward the mouse */
+.trip-wrap { margin-top: 56px; perspective: 1400px; }
+.trip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: inset 0 1px 0 var(--hl); transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .6s var(--ease); }
+.trip figure { margin: 0; position: relative; overflow: hidden; border-radius: 8px; }
+.trip video { width: 100%; aspect-ratio: 9/14; object-fit: cover; }
+.trip figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 14px 12px; text-align: left; font-size: .75rem; letter-spacing: .14em; text-transform: uppercase; color: #F6EEDF; background: linear-gradient(transparent, rgba(20,12,8,.7)); }
+.motion .trip figure { opacity: 0; transform: translateY(40px); }
+.motion .trip-wrap.in figure { opacity: 1; transform: none; transition: opacity 1s var(--ease), transform 1.1s var(--ease); }
+.motion .trip-wrap.in figure:nth-child(1) { transition-delay: .15s } .motion .trip-wrap.in figure:nth-child(2) { transition-delay: 0s } .motion .trip-wrap.in figure:nth-child(3) { transition-delay: .3s }
+@media (max-width: 640px) { .trip { grid-template-columns: 1fr 1fr; } .trip figure:nth-child(3) { display: none; } }
+/* 39. scroll cue line drops */
+.cue { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 36px; font-size: .75rem; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); }
+.cue i { width: 1px; height: 40px; background: var(--line-strong); position: relative; overflow: hidden; }
+.cue i::after { content: ""; position: absolute; left: 0; top: 0; width: 1px; height: 40%; background: var(--accent); }
+.motion .cue i::after { animation: cue 2s var(--ease-io) infinite; }
+@keyframes cue { from { transform: translateY(-100%) } to { transform: translateY(250%) } }
+
+/* ---------- 22. ticker that never stops (23. the film count counts up) ---------- */
+.ticker { overflow: hidden; background: var(--surface); border-block: 1px solid var(--line); }
+.ticker .track { display: flex; width: max-content; }
+.motion .ticker .track { animation: tick 46s linear infinite; }
+.ticker:hover .track { animation-play-state: paused; }
+.ticker .set { display: flex; align-items: center; gap: 28px; padding: 16px 14px; white-space: nowrap; font-size: .875rem; color: var(--muted); }
+.ticker b { color: var(--ink); font-weight: 500; }
+.ticker i { width: 6px; height: 8px; border-radius: 1px; background: var(--accent); opacity: .8; }
+@keyframes tick { to { transform: translateX(-50%) } }
+
+/* ---------- 35. moving film strip divider ---------- */
+.strip { height: 30px; background: var(--surface); border-block: 1px solid var(--line); position: relative; overflow: hidden; }
+.strip::before, .strip::after { content: ""; position: absolute; left: -40px; right: -40px; height: 6px; background: repeating-linear-gradient(90deg, var(--canvas) 0 10px, transparent 10px 24px); }
+.strip::before { top: 5px; } .strip::after { bottom: 5px; }
+.motion .strip::before, .motion .strip::after { animation: film 1.6s linear infinite; }
+@keyframes film { to { transform: translateX(24px) } }
+
+/* ---------- sections ---------- */
+section { padding: 96px 0; }
+.sh { display: flex; justify-content: space-between; align-items: end; gap: 20px 32px; flex-wrap: wrap; margin-bottom: 40px; }
+.sh .k { display: block; font-size: .75rem; font-weight: 500; letter-spacing: .26em; text-transform: uppercase; color: var(--accent-text); margin-bottom: 10px; }
+.sh h2 { font-size: clamp(3rem, 7vw, 5.25rem); line-height: 1; }
+.sh p { color: var(--muted); margin-top: 10px; }
+
+/* 25. gold pill slides to the chosen filter */
+.filters { position: relative; display: flex; flex-wrap: wrap; gap: 6px; padding: 4px; border: 1px solid var(--line-strong); border-radius: 999px; }
+.filters .ind { position: absolute; top: 0; left: 0; border-radius: 999px; background: var(--accent); transition: transform .5s var(--ease), width .5s var(--ease), height .5s var(--ease); z-index: 0; }
+.filters button { position: relative; z-index: 1; min-height: 36px; padding: 0 16px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: 500 .875rem/1 var(--body); cursor: pointer; transition: color .35s; }
+.filters button:hover { color: var(--ink); }
+.filters button[aria-pressed="true"] { color: var(--on-accent); }
+.no-ind .filters button[aria-pressed="true"] { background: var(--accent); }
+
+/* ---------- work grid ---------- */
+#grid { --cols: 5; --gap: 18px; display: flex; flex-wrap: wrap; justify-content: center; gap: 22px var(--gap); }
+.item { flex: 0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols)); position: relative; display: flex; flex-direction: column; justify-content: flex-start; padding: 8px; text-align: left; cursor: pointer; color: var(--ink);
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: inset 0 1px 0 var(--hl);
+  transition: transform .5s var(--ease), border-color .35s, box-shadow .5s var(--ease), opacity .5s var(--ease); }
+.item[hidden] { display: none; }
+/* 28. card lifts with a gold edge */
+.item:hover { transform: translateY(-6px); border-color: var(--accent); box-shadow: inset 0 1px 0 var(--hl), var(--lift); }
+.item .media { position: relative; display: block; aspect-ratio: 9/16; overflow: hidden; border-radius: 7px; background: var(--raised); }
+.item .media img, .item .media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.4s var(--ease), opacity .4s; }
+.item .media video { opacity: 0; }
+.item.playing .media video { opacity: 1; }
+/* 29. picture slowly zooms */
+.item:hover .media img, .item:hover .media video { transform: scale(1.06); }
+.item .play { position: absolute; right: 10px; bottom: 10px; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--on-accent); opacity: 0; transform: translateY(8px) scale(.8); transition: opacity .35s, transform .45s var(--ease); }
+.item .play svg { width: 14px; height: 14px; fill: currentColor; margin-left: 2px; }
+.item:hover .play, .item:focus-visible .play { opacity: 1; transform: none; }
+.item .meta { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; padding: 14px 6px 6px; }
+/* 30. big number hops up */
+.item .num { grid-row: 1 / 3; font: 400 2.25rem/1 var(--display); color: var(--accent-text); transition: transform .45s var(--ease); }
+.item:hover .num { transform: translateY(-4px); }
+.item .cat { display: block; font-size: .75rem; font-weight: 500; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+.item .title { display: block; font: 400 1.375rem/1.05 var(--display); letter-spacing: .03em; }
+.item .line { display: none; }
+/* 26. cards arrive one after another */
+.motion .item.wait { opacity: 0; transform: translateY(30px); }
+/* 27. filtering: cards fade out, the rest pop back in */
+.item.out { opacity: 0; transform: scale(.94); pointer-events: none; }
+.item.pop { animation: popIn .55s var(--ease) both; animation-delay: var(--d, 0s); }
+@keyframes popIn { from { opacity: 0; transform: translateY(16px) scale(.96) } to { opacity: 1; transform: none } }
+@media (max-width: 1060px) { #grid { --cols: 4; } }
+@media (max-width: 700px) { #grid { --cols: 2; --gap: 12px; row-gap: 14px; } .item .meta { grid-template-columns: 1fr; } .item .num { grid-row: auto; font-size: 1.5rem; } .item .title { font-size: 1.125rem; } .sh .filters { width: 100%; justify-content: space-between; } .filters button { padding: 0 10px; } }
+
+/* ---------- process (credits band on the 30% colour) ---------- */
+.credits { background: var(--surface); border-block: 1px solid var(--line); }
+.credits .sh { justify-content: center; text-align: center; }
+.roll { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.roll > div { background: var(--canvas); border: 1px solid var(--line); border-radius: 12px; padding: 0 24px 26px; box-shadow: inset 0 1px 0 var(--hl); }
+/* 34. gold line draws across the top of each step */
+.roll > div::before { content: ""; display: block; height: 2px; margin: 0 -24px 22px; border-radius: 12px 12px 0 0; background: var(--accent); transform-origin: left; }
+.motion .roll > div::before { transform: scaleX(0); }
+.motion .roll.in > div::before { transform: scaleX(1); transition: transform 1.2s var(--ease-io); transition-delay: var(--d, 0s); }
+.roll small { display: block; font-size: .75rem; font-weight: 500; text-transform: uppercase; letter-spacing: .22em; color: var(--accent-text); }
+.roll h3 { font-size: 2rem; margin: 10px 0 8px; }
+.roll p { font-size: .875rem; color: var(--muted); }
+.made { margin-top: 40px; text-align: center; font-size: .875rem; color: var(--muted); }
+.made b { color: var(--ink); font-weight: 500; }
+@media (max-width: 900px) { .roll { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .roll { grid-template-columns: 1fr; } }
+
+/* ---------- contact with the stacked logo ---------- */
+.contact { text-align: center; }
+.lockup { display: inline-flex; flex-direction: column; align-items: center; gap: 18px; margin-bottom: 40px; }
+.lockup .mark { width: 84px; height: 84px; }
+.lockup .wm { font-size: clamp(2.25rem, 6vw, 3.25rem); letter-spacing: .22em; padding-left: .22em; }
+.lockup .tag { display: flex; align-items: center; gap: 12px; font-size: .75rem; font-weight: 500; letter-spacing: .3em; text-transform: uppercase; color: var(--muted); }
+.lockup .tag::before, .lockup .tag::after { content: ""; width: 28px; height: 1px; background: var(--accent); }
+.contact h2 { font-size: clamp(3.25rem, 9vw, 7rem); line-height: .95; }
+/* 36. "next?" shimmers in gold every few seconds */
+.motion .contact h2 .foil { animation: foilLoop 5s var(--ease-io) 1.5s infinite; }
+@keyframes foilLoop { 0% { background-position: 150% 0, 0 0 } 35%, 100% { background-position: -50% 0, 0 0 } }
+.contact p { color: var(--muted); margin: 16px auto 30px; max-width: 46ch; }
+.contact .btns { justify-content: center; }
+
+footer { border-top: 1px solid var(--line); padding: 28px 0 40px; color: var(--muted); font-size: .75rem; }
+footer .wrap { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+footer .brand .mark { width: 28px; height: 28px; } footer .wm { font-size: 1.25rem; }
+footer a { text-underline-offset: 3px; }
+
+/* 37. back-to-top button with a gold ring that fills as you scroll */
+.totop { position: fixed; right: 20px; bottom: 20px; z-index: 80; width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--raised); cursor: pointer; display: grid; place-items: center; opacity: 0; transform: translateY(16px); pointer-events: none; transition: opacity .4s, transform .5s var(--ease), border-color .25s; }
+.totop.show { opacity: 1; transform: none; pointer-events: auto; }
+.totop:hover { border-color: var(--accent); }
+.totop svg { position: absolute; inset: -1px; width: 48px; height: 48px; transform: rotate(-90deg); }
+.totop circle { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p, 0)); }
+.totop .up { position: static; width: 18px; height: 18px; transform: none; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform .35s var(--ease); }
+.totop:hover .up { transform: translateY(-3px); }
+
+/* ---------- viewer ---------- */
+/* 31. scrim fades, panel rises and settles */
+.viewer { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 24px; background: var(--scrim); opacity: 0; transition: opacity .35s; }
+.viewer.open { opacity: 1; }
+.viewer[hidden] { display: none; }
+.vpanel { position: relative; display: grid; grid-template-columns: auto minmax(0, 420px); grid-template-rows: 1fr auto; gap: 0 32px; width: min(980px, 100%); max-height: calc(100vh - 48px); padding: 24px; background: var(--raised); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; box-shadow: inset 0 1px 0 var(--hl); transform: translateY(30px) scale(.97); opacity: 0; transition: transform .55s var(--ease), opacity .4s; }
+.viewer.open .vpanel { transform: none; opacity: 1; }
+.vvid { grid-row: 1 / 3; overflow: hidden; border-radius: 8px; }
+.vvid video { height: min(76vh, 700px); aspect-ratio: 9/16; width: auto; background: #120c09; }
+/* 33. next / previous film slides in */
+.vvid video.swap { animation: vswap .5s var(--ease); }
+@keyframes vswap { from { opacity: 0; transform: translateX(calc(var(--dir, 1) * 28px)) } to { opacity: 1; transform: none } }
+.vtext { overflow-y: auto; max-height: calc(min(76vh, 700px) - 60px); padding: 8px 8px 8px 0; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+/* 32. details appear line by line */
+.motion .viewer.open .vtext > * { animation: vt .55s var(--ease) both; animation-delay: calc(.12s + var(--i, 0) * .045s); }
+@keyframes vt { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
+.vtext .vcat { font: 500 .75rem/1.4 var(--body); text-transform: uppercase; letter-spacing: .16em; color: var(--accent-text); }
+.vtext h3 { font-size: 2.5rem; margin: 6px 0 10px; }
+.vtext .vline { color: var(--muted); margin-bottom: 8px; }
+.vtext h4 { font: 500 .75rem/1.4 var(--body); text-transform: uppercase; letter-spacing: .14em; color: var(--muted); margin: 20px 0 6px; padding-top: 14px; border-top: 1px solid var(--line); }
+.vtext p, .vtext li { font-size: .875rem; line-height: 1.55; }
+.vtext ol { margin: 0; padding-left: 1.2em; } .vtext li { margin-bottom: 6px; } .vtext li::marker { color: var(--accent-text); font-weight: 500; }
+.vbar { display: flex; align-items: center; gap: 12px; padding-top: 14px; border-top: 1px solid var(--line); }
+.vpos { font: 500 .875rem/1 var(--body); color: var(--muted); font-variant-numeric: tabular-nums; }
+.vbar button, .vclose { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line-strong); background: var(--raised); cursor: pointer; transition: border-color .25s, transform .35s var(--ease); }
+.vbar button:hover, .vclose:hover { border-color: var(--accent); }
+.vprev:hover { transform: translateX(-3px); } .vnext:hover { transform: translateX(3px); } .vclose:hover { transform: rotate(90deg); }
+.vbar svg, .vclose svg { width: 18px; height: 18px; fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.vclose { position: absolute; top: 14px; right: 14px; }
+@media (max-width: 820px) {
+  .viewer { place-items: start center; overflow-y: auto; padding: 12px; }
+  .vpanel { grid-template-columns: 1fr; grid-template-rows: auto; max-height: none; padding: 56px 16px 16px; gap: 16px; }
+  .vvid { grid-row: auto; justify-self: center; }
+  .vvid video { height: auto; width: min(100%, 340px); }
+  .vtext { max-height: none; padding: 0; }
+}
+
+/* ---------- bold logo marks (assets/marks.js) ---------- */
+.tf-mark .s { fill: url(#tfGold); }
+.tf-mark .b { fill: none; stroke: url(#tfGold); stroke-width: 5; stroke-linecap: square; }
+/* the mark pops in with a small turn; viewfinder corners draw; clapper snaps shut */
+.draw .tf-mark.pop { transform-origin: 50% 50%; animation: markIn .9s cubic-bezier(.3,1.45,.5,1) both; }
+@keyframes markIn { from { opacity: 0; transform: scale(.45) rotate(-14deg) } to { opacity: 1; transform: none } }
+.motion .draw .tf-mark .b { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .7s var(--ease-io) .35s forwards; }
+.tf-mark .arm { transform-box: view-box; transform-origin: 6px 20px; }
+.draw .tf-mark .arm { animation: clap .55s cubic-bezier(.5,0,.3,1.6) .55s both; }
+@keyframes clap { from { transform: rotate(-24deg) } to { transform: none } }
+/* line viewfinder marks: one even stroke, round ends; corners draw, then the letter writes itself */
+.tf-mark.ln .b { stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.motion .draw .tf-mark.ln .b { animation-duration: .65s; animation-delay: .15s; }
+.motion .draw .tf-mark.ln .b2 { animation-duration: .8s; animation-delay: .6s; }
+.motion .draw .tf-mark.ln .b3 { animation-duration: .55s; animation-delay: 1.05s; }
+/* slanted TF marks: outline band, solid gap, inline groove, bevel side */
+.tf-mark.ol .b { stroke-width: 2.5; stroke-linejoin: miter; stroke-linecap: butt; }
+.tf-mark .bg { fill: var(--mark-bg, var(--canvas)); stroke: var(--mark-bg, var(--canvas)); stroke-width: 7; stroke-linejoin: miter; }
+.tf-mark .gap { paint-order: stroke; stroke: var(--mark-bg, var(--canvas)); stroke-width: 4; stroke-linejoin: miter; }
+.tf-mark .gr { fill: none; stroke: var(--mark-bg, var(--canvas)); stroke-width: 1.6; }
+.tf-mark .sd { fill: var(--g3); }
+/* the T slides in from the left and the F from the right until they lock together */
+.tf-mark .pt, .tf-mark .pf { transform-box: view-box; }
+.draw .tf-mark.slide .pt { animation: fromL .85s var(--ease) both; }
+.draw .tf-mark.slide .pf { animation: fromR .85s var(--ease) .12s both; }
+@keyframes fromL { from { opacity: 0; transform: translateX(-16px) } to { opacity: 1; transform: none } }
+@keyframes fromR { from { opacity: 0; transform: translateX(16px) } to { opacity: 1; transform: none } }
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
+.tf-mark .ko { fill: var(--mark-bg, var(--canvas)); stroke: var(--mark-bg, var(--canvas)); stroke-width: 4; stroke-linejoin: miter; }
+
+/* ---------- Gold Bevel logo motion ----------
+   40 extrude: the darker gold side grows out after the letters slide in
+   41 glint: a light streak sweeps across the gold, then again every 9 s
+   42 lift: pointing at the logo lifts the gold faces off their side
+   43 flip: clicking the logo spins it like a coin
+   44 tilt: the big contact logo leans toward the mouse
+   45 theme glint: switching dark/light sends a quick streak across */
+.bevel .sd, .bevel .k3 { transform: translate(2.5px, 2.5px); }
+.bevel .k2 { transform: translate(1.25px, 1.25px); }
+.bevel .glint { transform: translateX(0); }
+.motion .draw .bevel .sd, .motion .draw .bevel .k2, .motion .draw .bevel .k3 { animation: extrude .6s cubic-bezier(.3, 1.5, .5, 1) .6s both; }
+@keyframes extrude { from { transform: translate(0, 0); } }
+.motion .draw .bevel .glint { animation: glint 9s var(--ease) 1.15s infinite; }
+@keyframes glint { 0% { transform: translateX(0); } 9%, 100% { transform: translateX(118px); } }
+.motion .bevel.glow .glint { animation: glintFast .7s var(--ease) both; }
+@keyframes glintFast { from { transform: translateX(0); } to { transform: translateX(118px); } }
+.bevel .s { transition: transform .35s cubic-bezier(.3, 1.6, .5, 1); }
+.motion .brand:hover .bevel .s, .motion .lockup .mark:hover .bevel .s { transform: translate(-1px, -1px); }
+.mark .bevel { transition: transform .5s var(--ease); }
+.motion .mark .bevel.flip { animation: flip .9s cubic-bezier(.45, 0, .2, 1); }
+@keyframes flip { from { transform: perspective(240px) rotateY(0); } to { transform: perspective(240px) rotateY(360deg); } }
+.lockup .mark { cursor: pointer; }
+.lockup .mark .bevel { transform: perspective(300px) rotateX(var(--lx, 0deg)) rotateY(var(--ly, 0deg)); }
+@media (prefers-reduced-motion: reduce) { .bevel *, .bevel { animation: none !important; transition: none !important; } }
+
+/* ==========================================================================
+   Site motion, round 2 (46-65). All of it only runs under .motion.
+   ========================================================================== */
+
+/* 46. opening curtain: the logo builds, a gold seam draws, then the screen splits open (once per visit) */
+.cover::before { content: ""; position: fixed; inset: 0; z-index: 200; background: var(--canvas); }
+.curtain { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; }
+.curtain.open { pointer-events: none; }
+.curtain i { position: absolute; left: 0; right: 0; height: 50.5%; background: var(--canvas); transition: transform .9s var(--ease-io); }
+.curtain .c-top { top: 0; } .curtain .c-bot { bottom: 0; }
+.curtain i::after { content: ""; position: absolute; left: 0; right: 0; height: 1px; background: var(--accent); transform: scaleX(0); animation: seam .9s var(--ease-io) .15s forwards; }
+.curtain .c-top::after { bottom: 0; } .curtain .c-bot::after { top: 0; }
+@keyframes seam { to { transform: scaleX(1); } }
+.curtain.open .c-top { transform: translateY(-101%); } .curtain.open .c-bot { transform: translateY(101%); }
+.curtain .c-mark { position: relative; z-index: 1; width: 96px; height: 96px; transition: opacity .5s, transform .9s var(--ease-io); }
+.curtain.open .c-mark { opacity: 0; transform: scale(1.5); }
+
+/* 47-49. camera display on the middle hero film: corners snap in, REC blinks, timecode runs with the film */
+.hud { position: absolute; inset: 10px; pointer-events: none; color: #F6EEDF; font: 500 .75rem/1 var(--body); letter-spacing: .12em; text-shadow: 0 1px 3px rgba(0,0,0,.55); }
+.hud i { position: absolute; width: 16px; height: 16px; border: 0 solid rgba(246,238,223,.85); transition: transform .7s var(--ease) .9s, opacity .7s .9s; }
+.hud i:nth-child(1) { top: 0; left: 0; border-width: 1.5px 0 0 1.5px; --x: -10px; --y: -10px; }
+.hud i:nth-child(2) { top: 0; right: 0; border-width: 1.5px 1.5px 0 0; --x: 10px; --y: -10px; }
+.hud i:nth-child(3) { bottom: 0; right: 0; border-width: 0 1.5px 1.5px 0; --x: 10px; --y: 10px; }
+.hud i:nth-child(4) { bottom: 0; left: 0; border-width: 0 0 1.5px 1.5px; --x: -10px; --y: 10px; }
+.motion .trip-wrap:not(.in) .hud i { opacity: 0; transform: translate(var(--x), var(--y)); }
+.hud .rec { position: absolute; top: 9px; left: 24px; display: flex; align-items: center; gap: 6px; }
+.hud .rec b { width: 7px; height: 7px; border-radius: 50%; background: var(--g2); }
+.motion .hud .rec b { animation: blink 1.2s steps(1) infinite; }
+@keyframes blink { 50% { opacity: .15; } }
+.hud .tc { position: absolute; top: 9px; right: 24px; font-variant-numeric: tabular-nums; }
+
+/* 50. the films drift inside their frames as you scroll (parallax); 51. the headline sinks and fades away */
+.motion .trip video { scale: 1.14; translate: 0 calc((var(--hs, 0) - .25) * var(--pf, 30px)); }
+.motion .trip figure:nth-child(2) video { --pf: -24px; } .motion .trip figure:nth-child(3) video { --pf: 36px; }
+.motion .hero h1 { opacity: calc(1 - var(--hs, 0) * .8); translate: 0 calc(var(--hs, 0) * 70px); }
+
+/* 52. big buttons lean toward the mouse (magnetic); 60. a ripple spreads from where you click */
+.btn { translate: var(--bx, 0) var(--by, 0); transition: background-color .25s, border-color .25s, color .25s, transform .25s var(--ease), translate .4s var(--ease); }
+.btn .ripple { position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: rgba(255,255,255,.45); pointer-events: none; animation: ripple .7s var(--ease) forwards; }
+.btn.quiet .ripple { background: var(--accent); opacity: .35; }
+@keyframes ripple { to { transform: scale(var(--rs, 20)); opacity: 0; } }
+
+/* 53. a soft light follows the mouse across each film card; 54. the card tilts toward it */
+.item::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .4s;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 30%), rgba(255,240,210,.14), transparent 65%); }
+.motion .item:hover::after { opacity: 1; }
+.motion .item:hover { transform: perspective(900px) translateY(-6px) rotateX(var(--tx, 0deg)) rotateY(var(--ty, 0deg)); }
+
+/* 65. film cards "develop" from sepia into full colour as they arrive */
+.item .media img { transition: transform 1.4s var(--ease), opacity .4s, filter 1.6s var(--ease) calc(var(--d, 0s) + .15s); }
+.motion .item.wait .media img { filter: sepia(.85) brightness(.6) contrast(1.15); }
+
+/* 55. section labels type themselves out, with a blinking gold caret */
+.sh .k .ch { transition: opacity 0s; }
+.motion .sh .k:not(.in) .ch { opacity: 0; }
+.motion .sh .k.in .ch { transition-delay: calc(.15s + var(--i) * .045s); }
+.motion .sh .k::after { content: ""; display: inline-block; width: 2px; height: 1em; margin-left: 5px; vertical-align: -2px; background: var(--accent); opacity: 0; }
+.motion .sh .k.in::after { animation: caret .55s steps(1) var(--blinks, 6); }
+@keyframes caret { 0% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+/* 58. the four process steps rise one after another */
+.motion .roll > div { opacity: 0; transform: translateY(26px); }
+.motion .roll.in > div { opacity: 1; transform: none; transition: opacity .9s var(--ease), transform .9s var(--ease); transition-delay: var(--d, 0s); }
+
+/* 59. "Your film next?" rises word by word */
+.contact h2 .w { display: inline-block; overflow: hidden; vertical-align: top; padding: .04em .02em 0; }
+.contact h2 .w > span { display: inline-block; }
+.motion .contact h2 .w > span { transform: translateY(105%); }
+.motion .contact h2.in .w > span { transform: none; transition: transform 1s var(--ease); transition-delay: calc(.1s + var(--i) * .1s); }
+
+/* 61. the film opens like a camera iris */
+.motion .viewer.open .vvid { animation: iris .8s var(--ease-io) both; }
+@keyframes iris { from { clip-path: circle(0% at 50% 50%); } to { clip-path: circle(80% at 50% 50%); } }
+
+/* 62. menu words roll up and come back in gold */
+.top nav .rt { display: inline-block; overflow: hidden; vertical-align: top; height: 1.4em; line-height: 1.4; }
+.top nav .rt > span { display: inline-block; text-shadow: 0 1.4em 0 var(--accent-text); transition: transform .45s var(--ease); }
+.top nav a:hover .rt > span { transform: translateY(-1.4em); }
+
+/* 63. a big TOKIO FRAMES at the very bottom fills with gold as you reach it */
+.endmark { font: 400 clamp(3rem, 15vw, 14rem)/.82 var(--display); letter-spacing: .03em; text-align: center; white-space: nowrap; overflow: hidden; padding: 12px 0 30px; margin-bottom: 8px;
+  color: transparent; -webkit-text-fill-color: transparent; -webkit-text-stroke: 1px var(--line-strong);
+  background: linear-gradient(180deg, var(--g1) 0%, var(--g2) 46%, var(--g3) 54%, var(--g4) 100%) no-repeat 0 0 / calc(var(--ef, 1) * 100%) 100%; -webkit-background-clip: text; background-clip: text; }
+
+/* 64. switching dark / light opens the new look in a circle from the switch (where the browser supports it) */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+/* 56-57. the ticker and the film strips speed up (or run backwards) with your scrolling: see site.js */

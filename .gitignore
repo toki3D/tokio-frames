@@ -1,0 +1,7 @@
+# Kept on this computer only (design comparisons, old version, build script, test files)
+designs/
+v1-old.html
+build.js
+/icon.svg
+_test.html
+.claude/
