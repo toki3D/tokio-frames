@@ -282,7 +282,14 @@
     }
     if (el.matches(".ticker")) countUp();
   }), { threshold: .12 });
-  setTimeout(() => $$(".rv, .wipe, .trip-wrap, [data-draw-view], .ticker").forEach(el => rio.observe(el)), T0);
+  setTimeout(() => {
+    $$(".rv, .trip-wrap, [data-draw-view], .ticker").forEach(el => rio.observe(el));
+    // the wipe headings start fully clipped, so Chrome reports ratio 0: reveal on any overlap instead
+    const wio = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return; wio.unobserve(e.target); e.target.classList.add("in");
+    }), { threshold: 0 });
+    $$(".wipe").forEach(el => wio.observe(el));
+  }, T0);
 
   // film count counts up
   function countUp() {
