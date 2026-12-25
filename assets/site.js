@@ -87,7 +87,8 @@
   // ---------- grid ----------
   const grid = $("#grid");
   grid.innerHTML = W.map((w, i) =>
-    '<button class="item' + (motion ? " wait" : "") + '" type="button" data-i="' + i + '" data-g="' + w.group + '" aria-label="Watch ' + esc(w.title) + '">' +
+    (i && !w.wide && W[i - 1].wide ? '<span class="rowbreak" aria-hidden="true"></span>' : "") +
+    '<button class="item' + (w.wide ? " wide" : "") + (motion ? " wait" : "") + '" type="button" data-i="' + i + '" data-g="' + w.group + '" aria-label="Watch ' + esc(w.title) + '">' +
       '<span class="media"><img src="' + w.thumb + '" alt="" loading="lazy"><video muted loop playsinline preload="none" data-src="' + w.video + '"></video>' +
       '<span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg></span></span>' +
       '<span class="meta"><span class="num">' + pad(i + 1) + '</span><span class="cat">' + esc(w.cat) + '</span><span class="title">' + esc(w.title) + '</span></span>' +
@@ -146,6 +147,7 @@
   const sec = (h, body) => body ? '<h4>' + h + '</h4>' + body : "";
   const show = (i, dir) => {
     cur = i; const w = W[i], vis = visible();
+    $(".vpanel", V).classList.toggle("wide", !!w.wide);
     vid.src = w.video; vid.poster = w.thumb; vid.play().catch(() => {});
     if (dir) { vid.style.setProperty("--dir", dir); restart(vid, "swap"); }
     pos.textContent = pad(vis.indexOf(i) + 1) + " / " + pad(vis.length);
